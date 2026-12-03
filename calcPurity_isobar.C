@@ -328,7 +328,7 @@ void calcPurity_isobar(TString filename, TString particle = "L") {
         }
 
     } //end of i roop
-    
+
     c_purity->Update();
     c_purity->SaveAs(outPdf);
 
@@ -336,6 +336,30 @@ void calcPurity_isobar(TString filename, TString particle = "L") {
         ofs.close();
         std::cout << "Saved memo to: " << outTxt << std::endl;
     }
+
+    // --- Fitなしの 0-80% Invariant Mass 分布用 Canvas ---
+    TCanvas *c_mass = new TCanvas("c_mass", Form("%s 0-80%% (No Fit)", plotTitle.Data()), 400, 300);
+    c_mass->cd();
+    c_mass->SetLogy(); // 対数軸にしたい場合はコメントアウトを解除
+
+    TH1F *hMass_noFit = (TH1F*)hMass_0to80->Clone("hMass_0to80_noFit");
+    hMass_noFit->SetDirectory(0); // file->Close() 後にヒストグラムが消えるのを防ぐ
+    hMass_noFit->SetStats(0);
+    hMass_noFit->SetMarkerStyle(20);
+    hMass_noFit->SetMarkerSize(0.7);
+    hMass_noFit->SetMarkerColor(kBlue);
+    hMass_noFit->GetXaxis()->SetRangeUser(1.095, 1.14);
+    hMass_noFit->SetTitle(Form("%s 0-80%%", plotTitle.Data()));
+    hMass_noFit->GetXaxis()->SetTitle(xAxisLabel);
+    hMass_noFit->GetXaxis()->SetTitleSize(0.04);
+    hMass_noFit->GetYaxis()->SetTitle("Counts");
+    hMass_noFit->GetYaxis()->SetTitleOffset(0.9);
+    hMass_noFit->GetYaxis()->SetTitleSize(0.05);
+    hMass_noFit->Draw("PE");
+
+    c_mass->Update();
+    TString outPdfNoFit = Form("InvMass_isobar_%s_%s.pdf", pidStr.Data(), tag.Data());
+    c_mass->SaveAs(outPdfNoFit);
 
     file->Close();
 }

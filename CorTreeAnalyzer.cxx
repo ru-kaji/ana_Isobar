@@ -313,7 +313,7 @@ bool CorTreeAnalyzer::IsPairClose_ppi(float eta1, float phi1, float eta2, float 
     float dphi = TVector2::Phi_mpi_pi(phi1 - phi2); // -pi ~ pi の範囲で差分を取る
 
 	if(ipid == 2){
-		if(-0.02<deta && deta<0.03 && fabs(dphi)<0.04) return true;
+		if(-0.02<deta && deta<0.03 && fabs(dphi)<0.04) return true; //四角になっている　米修正する
 	}
 	
     return false;
@@ -1040,6 +1040,10 @@ Int_t CorTreeAnalyzer::ProcessEvent()
 
 			float angle_same    = GetAngle(PhiDB[pid1][idx1], PhiDB[pid2][idx2], ThetaDB[pid1][idx1], ThetaDB[pid2][idx2]);
 			float cosAngle_same = GetcosAngle(PhiDB[pid1][idx1], PhiDB[pid2][idx2], ThetaDB[pid1][idx1], ThetaDB[pid2][idx2]);
+			if(ipid==2){
+				angle_same = (angle_same > 0) ? (angle_same - 180.0) : (angle_same + 180.0);
+				cosAngle_same = - cosAngle_same;
+			}
 
 			std::vector<int> spinid;
 			spinid.push_back(0); // 0: All
@@ -1319,6 +1323,10 @@ Int_t CorTreeAnalyzer::ProcessEvent()
 
 						float angle_mix    = GetAngle(phi1_mix, phi2_mix, theta1_mix, theta2_mix);
 						float cosAngle_mix = GetcosAngle(phi1_mix, phi2_mix, theta1_mix, theta2_mix);
+						if(ipid==2){
+							angle_mix = (angle_mix > 0) ? (angle_mix - 180.0) : (angle_mix + 180.0);
+							cosAngle_mix = - cosAngle_mix;
+						}
 
 						std::vector<int> spinid;
 						spinid.push_back(0); // 0: All
